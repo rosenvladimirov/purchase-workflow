@@ -8,7 +8,10 @@
     'sequence': 61,
     'summary': 'When made Purchase Orders from contact partner, when confirm it to switch to partner',
     'description': "",
-    'depends': ['purchase'],
+    'depends': [
+        'purchase',
+        'partner_contact_in_several_companies',
+    ],
     'data': [
         'views/purchase_views.xml',
     ],

@@ -14,25 +14,65 @@ class PurchaseOrder(models.Model):
 
     @api.onchange('partner_contact_id')
     def onchange_partner_contact_id(self):
+        res = {'partner_id': [('customer', '=', True)]}
+        partner_ids = set([])
+        partner_obj_ids = set([])
         if self.partner_contact_id:
-            self.partner_id = self.partner_contact_id.parent_id
-            return {'domain': {'partner_id': [('id', '=', self.partner_contact_id.parent_id.id), ('supplier','=', True), ('is_company', '=', True)]}}
-        return {'domain': {'partner_id': [('supplier','=', True), ('is_company', '=', True)]}}
+            if self.partner_contact_id.contact_type == 'attached':
+                partner_ids.update(self.partner_contact_id.parent_id.ids)
+                partner_obj_ids.update(self.partner_contact_id.parent_id)
+            elif self.partner_contact_id.contact_type == 'standalone':
+                for partner in self.partner_contact_id.other_contact_ids:
+                    if partner.parent_id:
+                        partner_ids.update(partner.parent_id.ids)
+                        partner_obj_ids.update(partner.parent_id)
+            partner_ids = list(partner_ids)
+            partner_obj_ids = list(partner_obj_ids)
+            res.update({'partner_id': partner_ids and [('id', 'in', partner_ids)] or [('customer', '=', True)]})
+            if not self.partner_id and len(partner_ids) > 0 and partner_obj_ids[0].is_company:
+                self.partner_id = partner_obj_ids[0]
+                if self.partner_id.child_ids:
+                    ids = set([])
+                    partners = self.partner_id.mapped('child_ids')
+                    for partner in partners:
+                        if partner.contact_type == 'standalone' and not partner.contact_id:
+                            ids.update(partner.ids)
+                        elif partner.contact_type == 'attached':
+                            ids.update(partner.contact_id.ids)
+                    ids = list(ids)
+                    res.update({'partner_contact_id': [('customer', '=', True), ('id', 'in', ids)]})
+        return {'domain': res}
 
     @api.onchange('partner_id', 'company_id')
     def onchange_partner_id(self):
         res = super(PurchaseOrder, self).onchange_partner_id()
-        if (not self.partner_contact_id and self.partner_id) or (self.partner_contact_id and self.partner_id and self.partner_contact_id.parent_id != self.partner_id):
-            self.partner_contact_id = self.partner_id.child_ids and self.partner_id.mapped('child_ids')[0] or False
-            if self.partner_contact_id:
-                if not res:
-                    res = {}
-                res.update({'domain': {'partner_contact_id': [('parent_id', '=', self.partner_id.id), ('supplier','=', True), ('is_company', '=', False)]}})
+        if self.partner_id:
+            if not res:
+                res = {}
+            if self.partner_id.is_company:
+                if self.partner_id.child_ids:
+                    ids = set([])
+                    partners = self.partner_id.mapped('child_ids')
+                    for partner in partners:
+                        if partner.contact_type == 'standalone' and not partner.contact_id:
+                            ids.update(partner.ids)
+                        elif partner.contact_type == 'attached':
+                            ids.update(partner.contact_id.ids)
+                    ids = list(ids)
+                    res.update({'domain': {'partner_contact_id': [('customer', '=', True), ('id', 'in', ids)]}})
+                else:
+                    res.update({'domain': {'partner_contact_id': []}})
+            else:
+                res.update({'domain': {'partner_contact_id': []}})
         return res
 
     @api.model
     def create(self, vals):
-        if 'partner_id' in vals and not vals.get('partner_contact_id', False):
+        partner = self.env['res.partner'].browse(vals.get('partner_id'))
+        if partner.parent_id:
+            vals['partner_id'] = partner.parent_id.id
+            vals['partner_contact_id'] = partner.id
+        if not vals.get('partner_contact_id', False):
             partner = self.env['res.partner'].browse(vals.get('partner_id'))
             vals['partner_contact_id'] = partner.child_ids and partner.mapped('child_ids')[0].id or vals.get('partner_id')
         return super(PurchaseOrder, self).create(vals)
