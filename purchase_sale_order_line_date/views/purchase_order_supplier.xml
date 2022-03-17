@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_purchase_supplier_tree" model="ir.ui.view">
+            <field name="name">purchase.order.supplier.tree</field>
+            <field name="model">purchase.order.supplier</field>
+            <field name="arch" type="xml">
+                <tree string="Vendor order info">
+                    <field name="name" string="Ref. Number"/>
+                    <field name="date" string="Vendor Ref. Date"/>
+                </tree>
+            </field>
+        </record>
+        <record id="view_purchase_order_supplier_form" model="ir.ui.view">
+            <field name="name">purchase.order.supplier.form</field>
+            <field name="model">purchase.order.supplier</field>
+            <field name="arch" type="xml">
+                <form string="Vendor order info">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box"/>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="date"/>
+                            </group>
+                            <group>
+                                <field name="requested_purchase_ids" widget="many2many_tags" readonly="1"/>
+                            </group>
+                        </group>
+                        <field name="note" nolabel="1" placeholder="Note ..."/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="purchase_order_supplier_search_view" model="ir.ui.view">
+            <field name="name">purchase.order.supplier.search</field>
+            <field name="model">purchase.order.supplier</field>
+            <field name="arch" type="xml">
+                <search string="Vendor orders data">
+                    <field name="name" string="Vendor order ref#"/>
+                </search>
+            </field>
+        </record>
+        <record id="purchase_order_supplier_action_form" model="ir.actions.act_window">
+            <field name="name">Vendor orders info</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">purchase.order.supplier</field>
+            <field name="search_view_id" ref="purchase_order_supplier_search_view"/>
+            <field name="view_id" ref="view_purchase_supplier_tree"/>
+        </record>
+        <menuitem id="menu_purchase_order_supplier"
+            name="Vendor orders info"
+            action="purchase_order_supplier_action_form"
+            parent="purchase.menu_procurement_management"
+            sequence="7" groups="purchase.group_purchase_user"/>
+    </data>
+</odoo>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="purchase_order_form" model="ir.ui.view">
+            <field name="name">purchase.order.form</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="%(purchase_sale_order_line_date.action_purchase_order_vendor_bill)d"
+                            type="action"
+                            class="oe_highlight"
+                            string="Create Vendor Bill"
+                            states="purchase"/>
+                </xpath>
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button type="object"  name="view_purchase_lines"
+                            class="oe_stat_button"
+                            string="Lines"
+                            icon="fa-building-o" attrs="{'invisible':[('state', '=', 'cancel'), ('order_line', '=', [])]}"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']" position="attributes">
+                    <attribute name="context">{'order_id': active_id}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='date_approve']" position="after">
+                    <field name="hold_requested_date_ids" widget="many2many_tags" invisible="1"/>
+                    <field name="hold_ref_ids" widget="many2many_tags" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form/sheet/notebook/page/field[@name='name']" position="after">
+                    <separator string="Supplier info"/>
+                    <field nolabel="1" colspan="4" name="line_ref_ids" widget="one2many_selection">
+                        <tree string="Vendor order data" editable="bottom">
+                            <field name="date"/>
+                            <field name="name"/>
+                            <field name="note"/>
+                        </tree>
+                    </field>
+                    <separator string="Requested dates plan"/>
+<!--                    context="{'default_product_uom_qty': parent.product_qty}"-->
+                    <field nolabel="1" colspan="4" name="requested_date_ids" widget="one2many_selection">
+                        <tree string="Customer order data" editable="bottom">
+                            <field name="requested_date"/>
+                            <field name="date_confirmed"/>
+                            <field name="product_uom_qty"/>
+                            <field name="name"/>
+                            <field name="note"/>
+                        </tree>
+                    </field>
+                </xpath>
+            </field>
+        </record>
+        <record model="ir.actions.act_window" id="action_purchase_line_product_inside_tree">
+            <field name="name">Purchase lines</field>
+            <field name="res_model">purchase.order.line</field>
+            <field name="view_id" ref="purchase.purchase_order_line_tree"/>
+        </record>
+    </data>
+</odoo>
