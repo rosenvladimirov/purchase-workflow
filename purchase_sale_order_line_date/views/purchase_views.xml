@@ -49,6 +49,45 @@
                 </xpath>
             </field>
         </record>
+        <record id="purchase_order_line_tree" model="ir.ui.view">
+            <field name="name">purchase.order.line.tree</field>
+            <field name="model">purchase.order.line</field>
+            <field name="inherit_id" ref="purchase.purchase_order_line_tree" />
+            <field name="arch" type="xml">
+                <xpath expr="//tree" position="inside">
+                    <field name="line_ref_ids" widget="many2many_tags"/>
+                    <field name="requested_date_ids" widget="many2many_tags"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="purchase_order_line_form2" model="ir.ui.view">
+            <field name="name">purchase.order.line.form2</field>
+            <field name="model">purchase.order.line</field>
+            <field name="priority" eval="20"/>
+            <field name="inherit_id" ref="purchase.purchase_order_line_form2"/>
+            <field name="arch" type="xml">
+                <xpath expr="sheet" position="inside">
+                    <separator string="Supplier info"/>
+                    <field nolabel="1" colspan="4" name="line_ref_ids" widget="one2many_selection">
+                        <tree string="Vendor order data" editable="bottom">
+                            <field name="date"/>
+                            <field name="name"/>
+                            <field name="note"/>
+                        </tree>
+                    </field>
+                    <separator string="Requested dates plan"/>
+                    <field nolabel="1" colspan="4" name="requested_date_ids" widget="one2many_selection">
+                        <tree string="Customer order data" editable="bottom">
+                            <field name="requested_date"/>
+                            <field name="date_confirmed"/>
+                            <field name="product_uom_qty"/>
+                            <field name="name"/>
+                            <field name="note"/>
+                        </tree>
+                    </field>
+                </xpath>
+            </field>
+        </record>
         <record model="ir.actions.act_window" id="action_purchase_line_product_inside_tree">
             <field name="name">Purchase lines</field>
             <field name="res_model">purchase.order.line</field>
