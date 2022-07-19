@@ -14,6 +14,8 @@
         'stock_landed_costs',
     ],
     'data': [
+        'views/stock_landed_cost_views.xml',
+        'views/purchase_views.xml',
     ],
     'demo': [
     ],
