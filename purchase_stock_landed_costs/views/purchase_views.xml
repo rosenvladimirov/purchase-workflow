@@ -10,7 +10,8 @@
                         string="Landed cost"
                         name="action_landed_cost"
                         class="oe_stat_button"
-                        icon="fa-calculator" attrs="{'invisible':[('state', 'in', ('draft','sent','to approve'))]}">
+                        icon="fa-calculator" attrs="{'invisible':[('state', 'in', ('draft','sent','to approve')), ('has_landed_cost', '=', False)]}">
+                    <field name="has_landed_cost" invisible="1"/>
                 </button>
             </xpath>
         </field>
