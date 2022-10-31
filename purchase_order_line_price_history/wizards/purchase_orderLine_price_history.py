@@ -213,12 +213,12 @@ class PurchaseOrderLinePriceHistoryline(models.TransientModel):
             supplierinfo.write(self.get_value_pricelist(False))
         elif partner not in line.product_id.seller_ids.mapped('name') and len(line.product_id.seller_ids) <= 10:
             supplierinfo = self.get_value_pricelist(False)
-            supplierinfo.update({{
+            supplierinfo.update({
                 'sequence': max(line.product_id.seller_ids.mapped('sequence')) + 1 if line.product_id.seller_ids else 1,
                 'min_qty': 0.0,
                 'currency_id': self.currency_id.id,
                 'delay': 0,
-            }})
+            })
             # In case the order partner is a contact address, a new supplierinfo is created on
             # the parent company. In this case, we keep the product name and code.
             seller = line.product_id._select_seller(

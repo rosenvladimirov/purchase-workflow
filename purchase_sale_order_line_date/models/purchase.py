@@ -114,8 +114,12 @@ class PurchaseOrderLine(models.Model):
                 res.update({
                     'line_ref_ids': [(6, False, order_id.hold_ref_ids.ids)],
                 })
-        _logger.info("DEFAULT: %s" % res)
+        # _logger.info("DEFAULT: %s:%s" % (self._context, res))
         return res
+
+    def create(self, values):
+        line = super(PurchaseOrderLine, self).create(values)
+        return line
 
     @api.multi
     def write(self, values):

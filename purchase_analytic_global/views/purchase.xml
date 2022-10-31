@@ -11,7 +11,7 @@
           />
       </xpath>
       <field name="order_line" position="attributes">
-        <attribute name="context">{'default_account_analytic_id': account_analytic_id}</attribute>
+        <attribute name="context">{'default_account_analytic_id': account_analytic_id, 'order_id': active_id}</attribute>
       </field>
     </field>
   </record>

@@ -13,6 +13,7 @@
     "license": "AGPL-3",
     "depends": [
         "sale",
+        "purchase",
     ],
     "data": [
         "wizards/purchase_orderLine_price_history.xml",
