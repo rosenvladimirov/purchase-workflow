@@ -6,6 +6,9 @@
       <field name="model">purchase.order.vendor.bill</field>
       <field name="arch" type="xml">
           <form string="Create vendor bill">
+            <group>
+                  <field name="purchase_id" invisible="1" force_save="1"/>
+            </group>
               <group string="Include vendor information">
                   <field name="line_ref_ids" nolabel="1"/>
               </group>

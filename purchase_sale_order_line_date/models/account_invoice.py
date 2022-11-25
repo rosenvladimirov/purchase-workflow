@@ -19,4 +19,5 @@ class AccountInvoice(models.Model):
             # _logger.info("COMPARE %s" % compare)
             if not compare:
                 return {'block_line': True}
+        # _logger.info("PO RES %s" % data)
         return data

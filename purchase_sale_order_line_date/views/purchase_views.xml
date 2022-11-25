@@ -11,6 +11,7 @@
                             type="action"
                             class="oe_highlight"
                             string="Create Vendor Bill"
+                            context="{'default_purchase_id': active_id}"
                             states="purchase"/>
                 </xpath>
                 <xpath expr="//div[@name='button_box']" position="inside">

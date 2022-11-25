@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wiz_sale_stock_move_location" model="ir.ui.view">
+        <field name="name">wiz.wiz.sale.stock.move.location.form</field>
+        <field name="model">wiz.sale.stock.move.location</field>
+        <field name="inherit_id" ref="mrp_sale_stock_move_location.view_wiz_sale_stock_move_location"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sale_order_line_ids']/tree" position="inside">
+                <field name="requested_date_ids" widget="many2many_tags"/>
+            </xpath>
+            <xpath expr="//field[@name='filtered_move_location_line_ids']/tree" position="inside">
+                <field name="requested_date_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

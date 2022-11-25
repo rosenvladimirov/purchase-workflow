@@ -5,6 +5,8 @@ from odoo import api, fields, models, _
 
 import logging
 
+from odoo.exceptions import UserError
+
 _logger = logging.getLogger(__name__)
 
 
@@ -67,6 +69,20 @@ class PurchaseOrder(models.Model):
         })
         return action
 
+    @api.multi
+    def button_confirm(self):
+        product_id = self.env['product.product']
+        for record in self:
+            for line in record.order_line:
+                if line.product_id.own_mrp_component \
+                        and (len(line.line_ref_ids) == 0 or len(line.requested_date_ids) == 0):
+                    product_id |= line.product_id
+        if product_id:
+            raise UserError(_('In this purchase order '
+                              'have product by subcontracted '
+                              'customer.\n%s' % '\n'.join([x.display_name for x in product_id])))
+        return super(PurchaseOrder, self).button_confirm()
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
@@ -117,10 +133,6 @@ class PurchaseOrderLine(models.Model):
         # _logger.info("DEFAULT: %s:%s" % (self._context, res))
         return res
 
-    def create(self, values):
-        line = super(PurchaseOrderLine, self).create(values)
-        return line
-
     @api.multi
     def write(self, values):
         res = super(PurchaseOrderLine, self).write(values)
@@ -130,4 +142,23 @@ class PurchaseOrderLine(models.Model):
                 record.order_id.hold_requested_date_ids = record.requested_date_ids
             if values.get('line_ref_ids'):
                 record.order_id.hold_ref_ids = record.line_ref_ids
+        return res
+
+
+class ProcurementRule(models.Model):
+    _inherit = 'procurement.rule'
+
+    @api.multi
+    def _prepare_purchase_order_line(self, product_id, product_qty, product_uom, values, po, supplier):
+        res = super(ProcurementRule, self).\
+            _prepare_purchase_order_line(product_id, product_qty, product_uom, values, po, supplier)
+        if values.get('requested_date_ids'):
+            res.update({
+                'requested_date_ids': values['requested_date_ids'],
+            })
+        if values.get('account_analytic_id'):
+            res.update({
+                'account_analytic_id': values['account_analytic_id'],
+            })
+        _logger.info("PURCHASE %s:%s" % (res, values))
         return res

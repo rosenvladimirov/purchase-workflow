@@ -13,10 +13,12 @@
         'purchase',
         'sale_order_line_date',
         'account',
+        'mrp_sale_stock_move_location',
     ],
     'data': [
         'security/ir.model.access.csv',
         'wizards/purchase_vendor_bill_create.xml',
+        'wizards/stock_move_location.xml',
         'views/purchase_order_supplier.xml',
         'views/purchase_views.xml',
     ],
