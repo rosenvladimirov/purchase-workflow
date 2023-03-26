@@ -11,14 +11,12 @@ class SaleOrderLinePriceWarn(models.TransientModel):
     pricelist_id = fields.Many2one(
         comodel_name='product.pricelist',
         string='Pricelist',
-        compute_sudo=True,
         readonly=True,
         help="Pricelist for current sales order."
     )
     item_id = fields.Many2one(
         comodel_name='product.pricelist.item',
         string='Pricelist Items',
-        compute_sudo=True,
         readonly=True,
     )
     price_unit = fields.Float(

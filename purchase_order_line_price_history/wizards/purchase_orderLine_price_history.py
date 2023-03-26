@@ -54,7 +54,6 @@ class PurchaseOrderLinePriceHistory(models.TransientModel):
     pricelist_id = fields.Many2one(
         comodel_name='product.pricelist',
         string='Pricelist',
-        compute_sudo=True,
         help="Pricelist for current purchases order."
     )
     quant_ids = fields.One2many(
